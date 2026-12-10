@@ -1,0 +1,15 @@
+name: Shunter consumer
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  flow:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: getshunter/shunter-action@v1
+        with:
+          version: '0.4.0.1391' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          file: build.flowbook
+          flow: Build
+          report: .shunter/report.html

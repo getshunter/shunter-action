@@ -1,0 +1,98 @@
+SHUNTER RUNNER AND ACTION LICENCE
+Version 1.0, effective [EFFECTIVE_DATE]
+
+Copyright (c) 2026 Bitshifter (ABN [ABN]). All rights reserved.
+
+This licence is between Bitshifter (ABN [ABN]) ("we", "us") and you, the person or
+organisation using the software ("you"). It covers the "shunt" command-line
+runner, the Shunter GitHub Action (getshunter/shunter-action), their
+documentation, and updates we provide for them (together, the "Software").
+By installing, copying or using the Software you agree to this licence.
+
+1. LICENCE GRANT
+   We grant you a worldwide, non-exclusive, non-transferable, royalty-free
+   licence to install and use the Software for any lawful purpose, including
+   commercial purposes, for example to author, validate and run Flowbooks on
+   your own machines, build servers and CI services.
+
+2. REDISTRIBUTION
+   You may copy and redistribute unmodified copies of the Software, including
+   by caching it in CI workspaces, container images, virtual machine images
+   and internal mirrors, provided that you:
+   (a) keep this licence, the copyright notice, the third-party notices and
+       any checksum or signature files with each copy;
+   (b) do not charge a fee for the Software itself (you may charge for your
+       own products or services that include or use it); and
+   (c) do not misrepresent the origin of the Software or imply our endorsement.
+
+3. RESTRICTIONS
+   Except as expressly allowed by this licence or by law, you must not:
+   (a) modify, decompile, disassemble or reverse engineer the Software,
+       except to the extent that applicable law (including the Copyright
+       Act 1968 (Cth)) or the licence of an included open-source component
+       expressly permits it despite this restriction;
+   (b) remove or alter any copyright, licence or attribution notice; or
+   (c) use the Software in breach of any law.
+
+4. YOUR CONTENT
+   Flowbooks, scripts, reports and other files you create or process with the
+   Software are yours. We claim no rights in them. The Software does not send
+   them, or any usage data, to us.
+
+5. THIRD-PARTY COMPONENTS
+   The Software includes third-party components that are licensed to you
+   under their own licences, listed in the "notices" and "licenses" folders
+   distributed with the Software. Nothing in this licence limits your rights
+   under those licences.
+
+6. OWNERSHIP AND FEEDBACK
+   We (and our licensors) own the Software. This licence does not transfer
+   ownership or grant any rights in our names, logos or trade marks. If you
+   send us feedback or suggestions, we may use them without obligation to you.
+
+7. NO WARRANTY
+   To the maximum extent permitted by law, the Software is provided "as is"
+   and "as available", without warranties or conditions of any kind, express
+   or implied, including warranties of merchantability, fitness for a
+   particular purpose, non-infringement, and that the Software will be
+   error-free or uninterrupted. You are responsible for reviewing the
+   Flowbooks, commands and scripts you run with the Software.
+
+8. LIMITATION OF LIABILITY
+   To the maximum extent permitted by law:
+   (a) we are not liable for any indirect, incidental, special or
+       consequential loss, or for loss of profits, revenue, data, goodwill or
+       business opportunity, however arising, even if we were advised of the
+       possibility; and
+   (b) our total liability arising out of or in connection with the Software
+       or this licence is limited to AUD 100.
+
+9. AUSTRALIAN CONSUMER LAW
+   Nothing in this licence excludes, restricts or modifies any consumer
+   guarantee, right or remedy that you have under the Australian Consumer Law
+   (Schedule 2 to the Competition and Consumer Act 2010 (Cth)) or any other
+   law that cannot lawfully be excluded. Where our liability for a failure to
+   comply with such a guarantee can be limited, it is limited, at our option,
+   to supplying the Software again or paying the cost of having it supplied
+   again.
+
+10. TERMINATION
+   This licence ends automatically if you breach it and do not fix the breach
+   within 30 days after we notify you. When it ends you must stop using the
+   Software and delete copies you control, except copies you must keep by
+   law. Sections 4 and 6 to 12 survive termination.
+
+11. CHANGES
+   We may publish new versions of this licence. A new version applies only to
+   versions of the Software released with it; each released version stays
+   available under the licence it was released with.
+
+12. GENERAL
+   This licence is governed by the laws of New South Wales,
+   Australia, and you and we submit to the non-exclusive jurisdiction of the
+   courts of that place. If any part of this licence is unenforceable, the
+   rest continues in effect. This licence is the entire agreement about the
+   Software unless you have a separate signed agreement with us, which
+   prevails to the extent of any conflict.
+
+Contact: [CONTACT_EMAIL]
