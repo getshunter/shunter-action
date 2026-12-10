@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: getshunter/shunter-action@v1
         with:
-          version: '0.4.0.1396' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: '0.4.0.1405' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
           report: .shunter/report.html
