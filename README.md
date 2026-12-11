@@ -34,7 +34,7 @@ jobs:
       - name: Run Flowbook
         uses: getshunter/shunter-action@v1
         with:
-          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.4.0.1405' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.4.0.1409' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
 ```
