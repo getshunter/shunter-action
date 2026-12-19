@@ -23,6 +23,9 @@ inputs:
   artifact-name:
     description: Optional HTML artifact basename (otherwise a unique name is generated)
     default: ''
+  test-report-name:
+    description: Optional GitHub Check Run name for JUnit test results (defaults to 'Test results' or 'Test results (<artifact-name>)')
+    default: ''
 outputs:
   report-url:
     description: GitHub artifact URL for the HTML report
@@ -54,8 +57,9 @@ runs:
         SHUNTER_REPOSITORY: ${{ inputs.repository }}
         SHUNTER_CACHE: ${{ runner.temp }}/shunter-action-cache
       run: '& "$env:GITHUB_ACTION_PATH/install.ps1" -Version $env:SHUNTER_VERSION'
-    - name: Run shunt
-      id: flow
+    - name: Run shunt (Linux)
+      id: flow_linux
+      if: runner.os == 'Linux'
       shell: bash
       env:
         SHUNTER_FILE: ${{ inputs.file }}
@@ -63,44 +67,82 @@ runs:
         SHUNTER_VARIABLES: ${{ inputs.variables }}
         SHUNTER_HTML_REPORT: ${{ inputs.report }}
         SHUNTER_ARTIFACT_NAME: ${{ inputs.artifact-name }}
+        SHUNTER_TEST_REPORT_NAME: ${{ inputs.test-report-name }}
       run: '"$SHUNTER_RUNTIME_PYTHON" "$GITHUB_ACTION_PATH/run.py"'
+    - name: Run shunt (Windows)
+      id: flow_windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        SHUNTER_FILE: ${{ inputs.file }}
+        SHUNTER_FLOW: ${{ inputs.flow }}
+        SHUNTER_VARIABLES: ${{ inputs.variables }}
+        SHUNTER_HTML_REPORT: ${{ inputs.report }}
+        SHUNTER_ARTIFACT_NAME: ${{ inputs.artifact-name }}
+        SHUNTER_TEST_REPORT_NAME: ${{ inputs.test-report-name }}
+      run: |
+        & "$env:SHUNTER_RUNTIME_PYTHON" "$env:GITHUB_ACTION_PATH/run.py"
+        exit $LASTEXITCODE
     - name: Upload HTML report
       id: report
-      if: always() && steps.flow.outputs.flow_upload != ''
+      if: always() && (steps.flow_linux.outputs.flow_upload != '' || steps.flow_windows.outputs.flow_upload != '')
       uses: actions/upload-artifact@v7
       with:
-        path: ${{ steps.flow.outputs.flow_upload }}
+        path: ${{ steps.flow_linux.outputs.flow_upload || steps.flow_windows.outputs.flow_upload }}
         archive: false
         if-no-files-found: warn
         retention-days: 14
     - name: Upload project artifacts
       id: artifacts
-      if: always() && steps.flow.outputs.flow_artifacts != ''
+      if: always() && (steps.flow_linux.outputs.flow_artifacts != '' || steps.flow_windows.outputs.flow_artifacts != '')
       uses: actions/upload-artifact@v7
       with:
-        name: Shunter-Artifacts-${{ github.run_number }}-${{ github.run_attempt }}
-        path: ${{ steps.flow.outputs.flow_artifacts }}
+        name: ${{ steps.flow_linux.outputs.flow_artifacts_name || steps.flow_windows.outputs.flow_artifacts_name }}
+        path: ${{ steps.flow_linux.outputs.flow_artifacts || steps.flow_windows.outputs.flow_artifacts }}
         include-hidden-files: true
         if-no-files-found: warn
         retention-days: 14
     - name: Publish JUnit test results
       id: tests
-      if: always() && !cancelled() && steps.flow.outputs.flow_junit_paths != '' && github.event.pull_request.head.repo.fork != true
+      if: always() && !cancelled() && (steps.flow_linux.outputs.flow_junit_paths != '' || steps.flow_windows.outputs.flow_junit_paths != '') && github.event.pull_request.head.repo.fork != true
       uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2
       with:
-        artifact: Shunter-Artifacts-${{ github.run_number }}-${{ github.run_attempt }}
-        name: Shunter unit tests
-        path: ${{ steps.flow.outputs.flow_junit_paths }}
+        artifact: ${{ steps.flow_linux.outputs.flow_artifacts_name || steps.flow_windows.outputs.flow_artifacts_name }}
+        name: ${{ steps.flow_linux.outputs.flow_test_report_name || steps.flow_windows.outputs.flow_test_report_name || 'Test results' }}
+        path: ${{ steps.flow_linux.outputs.flow_junit_paths || steps.flow_windows.outputs.flow_junit_paths }}
         reporter: java-junit
         use-actions-summary: false
         fail-on-error: false
         fail-on-empty: false
-    - name: Publish Shunter summary
-      if: always() && steps.flow.outputs.flow_summary != ''
+    - name: Publish Shunter summary (Linux)
+      if: always() && runner.os == 'Linux' && steps.flow_linux.outputs.flow_summary != ''
       shell: bash
       env:
-        SHUNTER_SUMMARY: ${{ steps.flow.outputs.flow_summary }}
+        SHUNTER_SUMMARY: ${{ steps.flow_linux.outputs.flow_summary }}
         SHUNTER_REPORT_URL: ${{ steps.report.outputs.artifact-url }}
         SHUNTER_ARTIFACTS_URL: ${{ steps.artifacts.outputs.artifact-url }}
         SHUNTER_TEST_RESULTS_URL: ${{ steps.tests.outputs.url_html }}
-      run: '"$SHUNTER_HOME/bin/shunt" --publish-summary "$SHUNTER_SUMMARY" --ci github'
+      run: |
+        status=0
+        "$SHUNTER_HOME/bin/shunt" --publish-summary "$SHUNTER_SUMMARY" --ci github || status=$?
+        if [ -n "$SHUNTER_REPORT_URL" ]; then
+          printf 'Shunter HTML report: %s\n' "$SHUNTER_REPORT_URL"
+          printf '::notice title=Shunter HTML report::%s\n' "$SHUNTER_REPORT_URL"
+        fi
+        exit "$status"
+    - name: Publish Shunter summary (Windows)
+      if: always() && runner.os == 'Windows' && steps.flow_windows.outputs.flow_summary != ''
+      shell: pwsh
+      env:
+        SHUNTER_SUMMARY: ${{ steps.flow_windows.outputs.flow_summary }}
+        SHUNTER_REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        SHUNTER_ARTIFACTS_URL: ${{ steps.artifacts.outputs.artifact-url }}
+        SHUNTER_TEST_RESULTS_URL: ${{ steps.tests.outputs.url_html }}
+      run: |
+        & "$env:SHUNTER_HOME/bin/shunt.exe" --publish-summary "$env:SHUNTER_SUMMARY" --ci github
+        $exitCode = $LASTEXITCODE
+        if (-not [string]::IsNullOrEmpty($env:SHUNTER_REPORT_URL)) {
+          Write-Output "Shunter HTML report: $env:SHUNTER_REPORT_URL"
+          Write-Output "::notice title=Shunter HTML report::$env:SHUNTER_REPORT_URL"
+        }
+        exit $exitCode

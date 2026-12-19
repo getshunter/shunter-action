@@ -34,7 +34,7 @@ jobs:
       - name: Run Flowbook
         uses: getshunter/shunter-action@v1
         with:
-          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.9.0.1461' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.9.0.1466' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
 ```
@@ -46,8 +46,10 @@ keeps the step failed. GitHub controls the final artifact viewing/download UI;
 the action does not host private logs on a public website.
 
 Optional inputs: `variables` (one `name=value` per line), `report` (default
-`.shunter/report.html`), and `artifact-name` (an optional friendly filename;
-otherwise a unique name is generated). Use distinct report paths and explicit
+`.shunter/report.html`), `artifact-name` (an optional friendly filename;
+otherwise a unique name is generated), and `test-report-name` (an optional
+GitHub Check Run name for JUnit test results; defaults to `Test results` or
+`Test results (<artifact-name>)`). Use distinct report paths and explicit
 artifact names for multiple Flows/matrix jobs in one run. The action copies only
 the generated HTML to a non-hidden upload path: it does not expose the rest of
 the `.shunter` directory. Unarchived artifacts use that file's basename as their name.
@@ -66,6 +68,7 @@ details. Full task and artifact inventories are available in the Shunter log.
 | `variables` | Optional newline-separated `name=value` entries. |
 | `report` | HTML report path; defaults to `.shunter/report.html`. |
 | `artifact-name` | Optional uploaded HTML artifact name. |
+| `test-report-name` | Optional GitHub Check Run name for JUnit test results; defaults to `Test results` or `Test results (<artifact-name>)`. |
 | `report-url` | Output containing the uploaded HTML artifact URL. |
 | `artifacts-url` | Output containing the uploaded project artifact bundle URL, when present. |
 
@@ -73,7 +76,7 @@ GitHub's cache stores the complete installed package by exact version, OS and
 architecture. Fresh hosted machines restore it from GitHub's cache service;
 self-hosted runners may also retain their local cache. A cache miss downloads
 the package again. No credentials are needed to download these public releases.
-GitHub Windows runners need Git Bash (included on hosted runners); unsupported
+GitHub Windows runners use PowerShell (`pwsh`) directly and do not require Git Bash; unsupported
 OS/architectures are not silently redirected to another binary.
 
 ## Other CI platforms and local installation
@@ -142,7 +145,8 @@ installations; generated integration is not a claim of live server testing.
 
 New runners emit `flow_artifacts` when a Publish Artifact task stages project
 files. This action forwards that native output and uploads the complete root as
-one `Shunter-Artifacts-<run number>-<attempt>` artifact, separately from the HTML
+one unique artifact (`Artifacts-<artifact-name>` when `artifact-name` is set, or
+`Artifacts-<run number>-<attempt>-<id>`), separately from the HTML
 report. The root is fixed beside the run report. These distribution changes
 require a new runner/action release; this source change does not publish one.
 
