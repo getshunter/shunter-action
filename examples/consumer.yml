@@ -7,9 +7,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: getshunter/shunter-action@v1
+      - name: Run Shunter
+        id: shunter
+        uses: getshunter/shunter-action@v1
         with:
-          version: '0.9.0.1466' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: '0.9.0.1483' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
           report: .shunter/report.html
+      - name: Shunter HTML report
+        if: always() && steps.shunter.outputs.report-url != ''
+        shell: bash
+        run: |
+          echo "Open Shunter HTML report: ${{ steps.shunter.outputs.report-url }}"

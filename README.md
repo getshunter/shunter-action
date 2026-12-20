@@ -32,11 +32,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Flowbook
+        id: shunter
         uses: getshunter/shunter-action@v1
         with:
-          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.9.0.1466' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.9.0.1483' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
+      - name: Shunter HTML report
+        if: always() && steps.shunter.outputs.report-url != ''
+        shell: bash
+        run: |
+          echo "Open Shunter HTML report: ${{ steps.shunter.outputs.report-url }}"
 ```
 
 The action downloads and verifies the selected package (or reuses its cache),
