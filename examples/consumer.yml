@@ -11,7 +11,7 @@ jobs:
         id: shunter
         uses: getshunter/shunter-action@v1
         with:
-          version: '0.9.0.1483' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: '0.9.0.1491' # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
           report: .shunter/report.html
