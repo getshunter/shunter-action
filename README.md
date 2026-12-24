@@ -35,7 +35,7 @@ jobs:
         id: shunter
         uses: getshunter/shunter-action@v1
         with:
-          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.9.0.1491' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
+          version: ${{ vars.SHUNT_RUNNER_VERSION || '0.9.0.1510' }} # current published runner; see https://github.com/getshunter/shunter/blob/main/docs/runner-version.txt
           file: build.flowbook
           flow: Build
       - name: Shunter HTML report
